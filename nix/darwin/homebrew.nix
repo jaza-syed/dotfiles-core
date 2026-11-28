@@ -47,6 +47,7 @@
       "claude"
       "codex"
       "antigravity-cli"
+      "anomalyco/tap/hex"
 
       # Terminals & dev
       "linear"
