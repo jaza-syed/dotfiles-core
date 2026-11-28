@@ -52,6 +52,7 @@ in
     # Terminal, prompt and jj. tmux is a whole-directory link, and generated
     # colors-* files inside it follow regeneration without a switch.
     "tmux".source = link "tmux/.config/tmux";
+    "rex/init.lua".source = link "rex/.config/rex/init.lua";
     "starship.toml".source = link "starship/.config/starship.toml";
     # jj identity comes from the machine repo's conf.d fragment.
     "jj/config.toml".source = link "jj/.config/jj/config.toml";
