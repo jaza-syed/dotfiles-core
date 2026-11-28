@@ -6,5 +6,5 @@ This is a guide the the keymapping setup in these config files.
 
 - `cmd-;` : Aerospace prefix
 - `ctrl-space` : Tmux prefix
-- `alt-cmd-m` : Rex move mode
+- `alt-cmd-;` : Rex select mode, with `m` for move mode
 - `ctrl-;` :

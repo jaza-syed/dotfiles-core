@@ -121,7 +121,7 @@ rex.action({
   name = "move_pane_to_tab",
   title = "Move Pane to Tab Number",
   category = "Pane",
-  args = { index = "integer" },
+  args = { index = "integer", follow = "boolean?" },
   run = function(ctx, args)
     local view = session.view({})
     local window = (view.windows or {})[args.index]
@@ -138,20 +138,41 @@ rex.action({
       direction = "horizontal",
       side = "after",
     })
-    session.focus_block({ block_id = ctx.block_id })
+    if args.follow ~= false then
+      session.focus_block({ block_id = ctx.block_id })
+    end
   end,
 })
 
--- Sticky move mode: hjkl reorders, HJKL changes level, alt+hjkl resizes, 1-9 sends to a tab
+-- Two sticky modes as in AeroSpace. Escape leaves only the latest mode, so it goes from move back to select.
+local directions = { h = "left", j = "down", k = "up", l = "right" }
+
+-- Select mode: hjkl focuses, ` and ctrl+` cycle panes, 1-9 shows a tab, m enters move mode
+rex.mode("select", { exclusive = true })
+rex.bind("alt+cmd+;", "client.mode.enter", { name = "select" })
+for key, dir in pairs(directions) do
+  rex.bind("select/" .. key, "pane.focus." .. dir)
+end
+rex.bind("select/`", "pane.focus_next")
+rex.bind("select/ctrl+`", "pane.focus_previous")
+for index = 1, 9 do
+  rex.bind("select/" .. index, "client.tab.goto", { index = index })
+end
+rex.bind("select/m", "client.mode.enter", { name = "move" })
+
+-- Move mode: hjkl reorders, HJKL changes level, alt+hjkl resizes, 1-9 sends to a tab and follows, shift+1-9 only sends
 rex.mode("move", { exclusive = true })
-rex.bind("alt+cmd+m", "client.mode.enter", { name = "move" })
-for key, dir in pairs({ h = "left", j = "down", k = "up", l = "right" }) do
+for key, dir in pairs(directions) do
   rex.bind("move/" .. key, "pane.move." .. dir)
   rex.bind("move/shift+" .. key, "move_pane_level", { direction = dir })
   rex.bind("move/alt+" .. key, "pane.resize", { direction = dir })
 end
 for index = 1, 9 do
   rex.bind("move/" .. index, "move_pane_to_tab", { index = index })
+  rex.bind("move/shift+" .. index, "move_pane_to_tab", { index = index, follow = false })
 end
-rex.bind("move/q", "client.mode.exit")
-rex.bind("move/ctrl+c", "client.mode.exit")
+
+for _, mode in ipairs({ "select", "move" }) do
+  rex.bind(mode .. "/q", "client.mode.exit_all")
+  rex.bind(mode .. "/ctrl+c", "client.mode.exit_all")
+end
