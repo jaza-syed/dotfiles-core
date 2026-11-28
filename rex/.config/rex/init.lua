@@ -144,12 +144,68 @@ rex.action({
   end,
 })
 
+-- The active key modes, latest last, for programs such as rex-web that Rex doesn't tell about modes
+local modes_file = os.getenv("HOME") .. "/.cache/rex-modes"
+
+local function read_modes()
+  local modes, file = {}, io.open(modes_file, "r")
+  if file then
+    for name in file:read("*a"):gmatch("%S+") do
+      table.insert(modes, name)
+    end
+    file:close()
+  end
+  return modes
+end
+
+local function write_modes(modes)
+  local file = io.open(modes_file, "w")
+  if file then
+    file:write(table.concat(modes, " "))
+    file:close()
+  end
+end
+
+write_modes({})
+
+rex.action({
+  name = "enter_mode",
+  title = "Enter Key Mode",
+  args = { name = "string" },
+  run = function(_, args)
+    local modes = read_modes()
+    table.insert(modes, args.name)
+    write_modes(modes)
+    rex.client.queue("client.mode.enter", { name = args.name })
+  end,
+})
+
+rex.action({
+  name = "exit_mode",
+  title = "Leave Key Mode",
+  run = function()
+    local modes = read_modes()
+    table.remove(modes)
+    write_modes(modes)
+    rex.client.queue("client.mode.exit")
+  end,
+})
+
+rex.action({
+  name = "exit_all_modes",
+  title = "Leave All Key Modes",
+  run = function()
+    write_modes({})
+    rex.client.queue("client.mode.exit_all")
+  end,
+})
+
 -- Two sticky modes as in AeroSpace. Escape leaves only the latest mode, so it goes from move back to select.
 local directions = { h = "left", j = "down", k = "up", l = "right" }
 
 -- Select mode: hjkl focuses, ` and ctrl+` cycle panes, 1-9 shows a tab, m enters move mode
 rex.mode("select", { exclusive = true })
-rex.bind("alt+cmd+;", "client.mode.enter", { name = "select" })
+rex.bind("alt+cmd+;", "enter_mode", { name = "select" })
 for key, dir in pairs(directions) do
   rex.bind("select/" .. key, "pane.focus." .. dir)
 end
@@ -158,7 +214,7 @@ rex.bind("select/ctrl+`", "pane.focus_previous")
 for index = 1, 9 do
   rex.bind("select/" .. index, "client.tab.goto", { index = index })
 end
-rex.bind("select/m", "client.mode.enter", { name = "move" })
+rex.bind("select/m", "enter_mode", { name = "move" })
 
 -- Move mode: hjkl reorders, HJKL changes level, alt+hjkl resizes, 1-9 sends to a tab and follows, shift+1-9 only sends
 rex.mode("move", { exclusive = true })
@@ -173,6 +229,7 @@ for index = 1, 9 do
 end
 
 for _, mode in ipairs({ "select", "move" }) do
-  rex.bind(mode .. "/q", "client.mode.exit_all")
-  rex.bind(mode .. "/ctrl+c", "client.mode.exit_all")
+  rex.bind(mode .. "/escape", "exit_mode")
+  rex.bind(mode .. "/q", "exit_all_modes")
+  rex.bind(mode .. "/ctrl+c", "exit_all_modes")
 end
