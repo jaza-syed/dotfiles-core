@@ -100,7 +100,9 @@ never synced through 1Password.
 
 The SSH config in `nix/home/ssh.nix` should stay limited to public defaults,
 the `github.com` host block, and the `Include ~/.ssh/config.local` directive.
-Put private hosts in that ignored local include. The common Git config in
+Put private hosts in that ignored local include. Hex saves its
+`settings.json` into this repo, so check its diff for API keys, such as
+`capture.routing.jevApiKey`, and home paths before committing it. The common Git config in
 `nix/home/git.nix` carries no identity; each machine repo sets
 `programs.git.settings.user` and the jj `conf.d` fragment, so no identity is
 committed here.
@@ -166,7 +168,7 @@ ordinary primitives (functions, overlays, modules).
   machine uses the standalone mode.
 - `homeModules.default` evaluates on Linux as well as macOS. The macOS-only
   links and packages, meaning aerospace, sketchybar, hammerspoon, Raycast, Typora,
-  wezterm and `jankyborders`, are in
+  Hex, wezterm and `jankyborders`, are in
   `homeModules.darwin`, which each Mac host file imports. The split is stated
   by the machine repo rather than derived from `stdenv.isDarwin`, so a Linux
   host that wants one of these can import it.
@@ -205,6 +207,7 @@ out-of-store by `nix/home/links.nix`, except the macOS-only ones, which
 | `nvim` / `vim` | Editor configuration (Home Manager links) |
 | `wezterm` / `ghostty` / `tmux` / `rex` / `starship` | Terminal and prompt configuration (Home Manager links) |
 | `typora` | Generated local theme assets (Home Manager links) |
+| `hex` | Hex dictation settings, which Hex saves through the link (Home Manager links) |
 
 Shell configuration is layered as follows:
 

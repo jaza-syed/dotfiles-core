@@ -18,6 +18,10 @@ in
     ".local/bin/delta".source =
       config.lib.file.mkOutOfStoreSymlink "/Applications/Delta.app/Contents/MacOS/delta";
 
+    # Hex replaces the link's target when it saves, so the link remains.
+    "Library/Application Support/hex/settings.json".source =
+      link "hex/Library/Application Support/hex/settings.json";
+
     # Typora owns its themes directory, so the generated CSS files are linked
     # individually; a new palette needs a switch.
     "Library/Application Support/abnerworks.Typora/themes/dark.css".source =
